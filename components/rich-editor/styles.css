@@ -1,0 +1,187 @@
+.rich-editor {
+  background: transparent;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 900px;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.rich-editor .toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #fff;
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.04);
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.rich-editor .ProseMirror {
+  padding: 0;
+  min-height: 100%;
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1.7;
+  color: #1a202c;
+  font-size: 1rem;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  overflow-x: auto;
+}
+
+@media (min-width: 768px) {
+  .rich-editor .ProseMirror {
+    font-size: 1.1rem;
+  }
+}
+
+.rich-editor .ProseMirror:focus {
+  outline: none;
+}
+
+.rich-editor .ProseMirror h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0.75rem 0;
+}
+
+.rich-editor .ProseMirror h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0.75rem 0;
+}
+
+.rich-editor .ProseMirror h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0.75rem 0;
+}
+
+@media (min-width: 768px) {
+  .rich-editor .ProseMirror h1 {
+    font-size: 2rem;
+    margin: 1rem 0;
+  }
+
+  .rich-editor .ProseMirror h2 {
+    font-size: 1.75rem;
+    margin: 1rem 0;
+  }
+
+  .rich-editor .ProseMirror h3 {
+    font-size: 1.5rem;
+    margin: 1rem 0;
+  }
+}
+
+.rich-editor .ProseMirror p {
+  margin: 0.5rem 0;
+}
+
+.rich-editor .ProseMirror ul,
+.rich-editor .ProseMirror ol {
+  padding-left: 1.25rem;
+  margin: 0.5rem 0;
+}
+
+@media (min-width: 768px) {
+
+  .rich-editor .ProseMirror ul,
+  .rich-editor .ProseMirror ol {
+    padding-left: 1.5rem;
+  }
+}
+
+.rich-editor .ProseMirror blockquote {
+  margin: 1rem 0;
+  padding-left: 1rem;
+  font-style: italic;
+  border-left: 3px solid #e2e8f0;
+}
+
+@media (min-width: 768px) {
+  .rich-editor .ProseMirror blockquote {
+    padding-left: 1.5rem;
+    border-left-width: 4px;
+  }
+}
+
+.rich-editor .ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+.rich-editor .ProseMirror p.is-editor-empty:first-child::before {
+  color: #a0aec0;
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.rich-editor .ProseMirror table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+  display: block;
+  overflow-x: auto;
+}
+
+@media (min-width: 768px) {
+  .rich-editor .ProseMirror table {
+    display: table;
+    overflow-x: visible;
+  }
+}
+
+.rich-editor .ProseMirror th,
+.rich-editor .ProseMirror td {
+  border: 1px solid #e5e7eb;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  background: #fafbfc;
+  word-break: break-word;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 768px) {
+
+  .rich-editor .ProseMirror th,
+  .rich-editor .ProseMirror td {
+    padding: 0.5rem 0.75rem;
+    font-size: inherit;
+  }
+}
+
+.rich-editor .ProseMirror th {
+  background: #f1f5f9;
+  font-weight: 600;
+}
+
+.rich-editor .ProseMirror tr {
+  transition: background 0.2s;
+}
+
+.rich-editor .ProseMirror tr:hover {
+  background: #f3f4f6;
+}
+
+/* Hide scrollbar for toolbar on mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

@@ -22,13 +22,13 @@ interface HomeViewProps {
   onZoneCreated: () => void
 }
 
-export default function HomeView({ 
-  zones, 
-  loading, 
-  searchQuery, 
-  onSearchChange, 
-  onZoneDeleted, 
-  onZoneCreated 
+export default function HomeView({
+  zones,
+  loading,
+  searchQuery,
+  onSearchChange,
+  onZoneDeleted,
+  onZoneCreated
 }: HomeViewProps) {
   const [showCreateZone, setShowCreateZone] = useState(false)
 
@@ -53,7 +53,7 @@ export default function HomeView({
         </div>
         <Button
           onClick={() => setShowCreateZone(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white w-full md:w-auto"
+          className="bg-purple-600 hover:bg-purple-700 text-white w-full md:w-auto"
         >
           <Plus className="w-4 h-4 mr-2" />
           Nueva Zona
@@ -67,14 +67,14 @@ export default function HomeView({
           placeholder="Buscar zonas..."
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-10 h-10 bg-background border-input focus:border-blue-500 focus:ring-blue-500 w-full"
+          className="pl-10 h-10 bg-background border-input focus:border-purple-500 focus:ring-blue-500 w-full"
         />
       </div>
 
       {/* Loading State */}
       {loading && (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
           <span className="ml-2 text-muted-foreground">Cargando zonas...</span>
         </div>
       )}
@@ -100,15 +100,15 @@ export default function HomeView({
                 {searchQuery ? "No se encontraron zonas" : "No tienes zonas creadas"}
               </h3>
               <p className="text-muted-foreground mb-4">
-                {searchQuery 
-                  ? `No hay zonas que coincidan con "${searchQuery}"` 
+                {searchQuery
+                  ? `No hay zonas que coincidan con "${searchQuery}"`
                   : "Crea tu primera zona de estudio para comenzar"
                 }
               </p>
               {!searchQuery && (
                 <Button
                   onClick={() => setShowCreateZone(true)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white w-full md:w-auto"
+                  className="bg-purple-600 hover:bg-purple-700 text-white w-full md:w-auto"
                 >
                   <Plus className="w-4 h-4 mr-2" />
                   Crear tu primera zona

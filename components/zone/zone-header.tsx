@@ -62,7 +62,7 @@ export default function ZoneHeader({ zone, onCreateDocument, onEditZone, onDelet
         {/* New Document Button – full width on mobile */}
         <Button
           onClick={onCreateDocument}
-          className="w-full md:w-auto mt-4 bg-blue-600 hover:bg-blue-700 text-white shadow-sm rounded-xl h-10"
+          className="w-full md:w-auto mt-4 bg-purple-600 hover:bg-purple-700 text-white shadow-sm rounded-xl h-10"
         >
           <Plus className="w-4 h-4 mr-2" />
           Nuevo Documento

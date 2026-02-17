@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { formatBotResponse } from "@/lib/utils";
-import { MessageCircle, Search, FileText, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { MessageCircle, Search, FileText, X, ChevronLeft, ChevronRight, Volume2, VolumeX, Settings2 } from "lucide-react";
 
 import { getChatMessages, saveChatMessage } from "@/lib/services/chat-messages";
 import { ChatMessage } from "@/types/database";
@@ -35,6 +35,83 @@ export default function ChatAyuda({ documentId, documentContent, onInsertToEdito
   const [isExpanded, setIsExpanded] = useState(true);
   const [activeMode, setActiveMode] = useState<"web" | "analysis">("web");
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoiceURI, setSelectedVoiceURI] = useState<string>("");
+  const [showVoiceSelector, setShowVoiceSelector] = useState(false);
+
+  // Load available voices
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.speechSynthesis) return;
+
+    const loadVoices = () => {
+      const allVoices = window.speechSynthesis.getVoices();
+      if (allVoices.length === 0) return;
+
+      // Only show Spanish voices (es-MX, es-AR, es-HN, es-ES, etc.)
+      const spanishVoices = allVoices.filter(v => v.lang.startsWith("es"));
+      setVoices(spanishVoices);
+
+      // Default to Carlos (Honduras Spanish) if available, otherwise first Spanish voice
+      if (!selectedVoiceURI && spanishVoices.length > 0) {
+        const carlos = spanishVoices.find(v => v.name.toLowerCase().includes("carlos"));
+        setSelectedVoiceURI(carlos ? carlos.voiceURI : spanishVoices[0].voiceURI);
+      }
+    };
+
+    loadVoices();
+    // Some browsers load voices asynchronously
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+
+    return () => {
+      window.speechSynthesis.onvoiceschanged = null;
+    };
+  }, []);
+
+  // Text-to-Speech: strip HTML tags and speak plain text
+  const handleSpeak = useCallback((text: string, index: number) => {
+    if (typeof window === "undefined" || !window.speechSynthesis) return;
+
+    // If already speaking this message, stop
+    if (speakingIndex === index) {
+      window.speechSynthesis.cancel();
+      setSpeakingIndex(null);
+      return;
+    }
+
+    // Stop any current speech
+    window.speechSynthesis.cancel();
+
+    // Strip HTML tags for clean speech
+    const plainText = text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    const utterance = new SpeechSynthesisUtterance(plainText);
+    utterance.lang = "es-ES";
+    utterance.rate = 1;
+
+    // Apply selected voice
+    if (selectedVoiceURI) {
+      const voice = voices.find(v => v.voiceURI === selectedVoiceURI);
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+      }
+    }
+
+    utterance.onend = () => setSpeakingIndex(null);
+    utterance.onerror = () => setSpeakingIndex(null);
+
+    setSpeakingIndex(index);
+    window.speechSynthesis.speak(utterance);
+  }, [speakingIndex, selectedVoiceURI, voices]);
+
+  // Cleanup speech on unmount
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   // Cargar mensajes al iniciar
   useEffect(() => {
@@ -202,8 +279,8 @@ export default function ChatAyuda({ documentId, documentContent, onInsertToEdito
     <div className="flex flex-col h-full bg-slate-50/50 relative">
       {/* Header / Quick Actions */}
       <div className="flex-none px-4 py-3 bg-white/80 backdrop-blur-md border-b border-slate-100 z-10 sticky top-0">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex p-1 bg-slate-100/80 rounded-full w-full max-w-xs mx-auto">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex p-1 bg-slate-100/80 rounded-full flex-1 max-w-xs mx-auto">
             <button
               onClick={() => setActiveMode("web")}
               className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-full text-xs font-medium transition-all duration-200 ${activeMode === "web"
@@ -225,7 +302,37 @@ export default function ChatAyuda({ documentId, documentContent, onInsertToEdito
               Analizar
             </button>
           </div>
+
+          {/* Voice selector toggle */}
+          <button
+            onClick={() => setShowVoiceSelector(!showVoiceSelector)}
+            className={`p-1.5 rounded-full transition-colors shrink-0 ${showVoiceSelector
+              ? "bg-blue-100 text-blue-600"
+              : "text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+              }`}
+            title="Cambiar voz"
+          >
+            <Settings2 className="w-4 h-4" />
+          </button>
         </div>
+
+        {/* Voice selector dropdown */}
+        {showVoiceSelector && voices.length > 0 && (
+          <div className="mt-2 animate-in fade-in slide-in-from-top-2 duration-200">
+            <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 ml-1 mb-1 block">Voz de lectura</label>
+            <select
+              value={selectedVoiceURI}
+              onChange={(e) => setSelectedVoiceURI(e.target.value)}
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+            >
+              {voices.map((voice) => (
+                <option key={voice.voiceURI} value={voice.voiceURI}>
+                  {voice.name} ({voice.lang})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       {/* Messages Area */}
@@ -272,6 +379,21 @@ export default function ChatAyuda({ documentId, documentContent, onInsertToEdito
                 {/* Bot Actions */}
                 {msg.role === "bot" && (
                   <div className="mt-3 pt-2 border-t border-slate-100 flex flex-wrap gap-2 text-xs">
+                    {/* Text-to-Speech */}
+                    <button
+                      className={`flex items-center gap-1 px-2 py-1 rounded-md transition-colors font-medium ${speakingIndex === index
+                        ? "bg-blue-100 text-blue-700 hover:bg-blue-200"
+                        : "bg-slate-50 text-slate-600 hover:bg-slate-100"
+                        }`}
+                      onClick={() => handleSpeak(msg.content, index)}
+                      title={speakingIndex === index ? "Detener lectura" : "Escuchar respuesta"}
+                    >
+                      {speakingIndex === index ? (
+                        <><VolumeX className="w-3.5 h-3.5" /> Detener</>
+                      ) : (
+                        <><Volume2 className="w-3.5 h-3.5" /> Escuchar</>
+                      )}
+                    </button>
                     <button
                       className="flex items-center gap-1 px-2 py-1 rounded-md bg-amber-50 text-amber-700 hover:bg-amber-100 transition-colors font-medium ml-auto"
                       onClick={() => {

@@ -181,7 +181,7 @@ export default function DocumentEditor() {
   };
 
   if (loading) {
-    return <div className="flex items-center justify-center h-screen">Cargando...</div>
+    return null // loading.tsx skeleton is shown by Next.js
   }
   if (!user) {
     return <div className="flex items-center justify-center h-screen">Debes iniciar sesión para ver este documento</div>

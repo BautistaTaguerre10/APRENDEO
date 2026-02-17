@@ -2,18 +2,27 @@
 
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
-import { Brain, Settings, Home, ChevronRight, LogOut, User, Sun, Moon } from "lucide-react"
+import { Brain, Settings, Home, ChevronRight, LogOut, User, Sun, Moon, Menu } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useTheme } from "next-themes"
 import { cn } from "@/lib/utils"
+import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet"
 
 interface SidebarProps {
   activeSection: string
   onSectionChange: (section: string) => void
-  onMobileClose?: () => void
 }
 
-export default function Sidebar({ activeSection, onSectionChange, onMobileClose }: SidebarProps) {
+const menuItems = [
+  { id: "home", label: "Inicio", icon: Home },
+  { id: "settings", label: "Configuración", icon: Settings },
+]
+
+function SidebarContent({ activeSection, onSectionChange, onItemClick }: {
+  activeSection: string
+  onSectionChange: (section: string) => void
+  onItemClick?: () => void
+}) {
   const { user, signOut } = useAuth()
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
@@ -21,11 +30,6 @@ export default function Sidebar({ activeSection, onSectionChange, onMobileClose 
   useEffect(() => {
     setMounted(true)
   }, [])
-
-  const menuItems = [
-    { id: "home", label: "Inicio", icon: Home },
-    { id: "settings", label: "Configuración", icon: Settings },
-  ]
 
   const handleLogout = async () => {
     try {
@@ -42,7 +46,7 @@ export default function Sidebar({ activeSection, onSectionChange, onMobileClose 
       {/* Header */}
       <div className="p-4 border-b border-border">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+          <div className="w-8 h-8 bg-purple-600 rounded-lg flex items-center justify-center">
             <Brain className="w-5 h-5 text-white" />
           </div>
           <h1 className="text-lg font-bold text-foreground">Aprendeo</h1>
@@ -63,12 +67,12 @@ export default function Sidebar({ activeSection, onSectionChange, onMobileClose 
                 className={cn(
                   "w-full justify-start",
                   isActive
-                    ? "bg-blue-50 text-blue-700 hover:bg-blue-50 dark:bg-blue-900/20 dark:text-blue-400 dark:hover:bg-blue-900/30"
+                    ? "bg-purple-50 text-purple-700 hover:bg-purple-50 dark:bg-purple-900/20 dark:text-purple-400 dark:hover:bg-purple-900/30"
                     : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                 )}
                 onClick={() => {
                   onSectionChange(item.id)
-                  onMobileClose?.()
+                  onItemClick?.()
                 }}
               >
                 <Icon className="w-4 h-4 mr-3" />
@@ -82,29 +86,11 @@ export default function Sidebar({ activeSection, onSectionChange, onMobileClose 
 
       {/* User Section & Logout */}
       <div className="p-4 border-t border-border space-y-2">
-        {/* Theme Toggle */}
-        <div className="flex items-center justify-between px-2 py-1.5">
-          <span className="text-sm font-medium text-muted-foreground">Tema</span>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="h-8 w-8 rounded-full"
-            disabled={!mounted}
-          >
-            {mounted && theme === "dark" ? (
-              <Moon className="h-4 w-4" />
-            ) : (
-              <Sun className="h-4 w-4" />
-            )}
-            <span className="sr-only">Cambiar tema</span>
-          </Button>
-        </div>
 
         {/* User Info */}
         <div className="flex items-center gap-3 p-2 rounded-lg bg-muted/50">
-          <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
-            <User className="w-4 h-4 text-muted-foreground" />
+          <div className="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center">
+            <User className="w-4 h-4 text-purple-foreground" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-foreground truncate">
@@ -127,5 +113,40 @@ export default function Sidebar({ activeSection, onSectionChange, onMobileClose 
         </Button>
       </div>
     </div>
+  )
+}
+
+export default function Sidebar({ activeSection, onSectionChange }: SidebarProps) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      {/* Desktop sidebar – always visible */}
+      <div className="hidden md:block">
+        <SidebarContent activeSection={activeSection} onSectionChange={onSectionChange} />
+      </div>
+
+      {/* Mobile – hamburger button + Sheet */}
+      <div className="md:hidden fixed top-4 left-4 z-40">
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="icon">
+              <Menu className="h-6 w-6" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="p-0 w-64">
+            <SheetTitle className="sr-only">Menú de navegación</SheetTitle>
+            <SheetDescription className="sr-only">
+              Navegación principal de la aplicación
+            </SheetDescription>
+            <SidebarContent
+              activeSection={activeSection}
+              onSectionChange={onSectionChange}
+              onItemClick={() => setOpen(false)}
+            />
+          </SheetContent>
+        </Sheet>
+      </div>
+    </>
   )
 }

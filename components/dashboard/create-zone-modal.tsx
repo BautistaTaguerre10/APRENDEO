@@ -30,7 +30,7 @@ export default function CreateZoneModal({ open, onOpenChange, onZoneCreated }: C
         title: newZoneTitle.trim(),
         description: newZoneDescription.trim() || null
       })
-      
+
       setNewZoneTitle("")
       setNewZoneDescription("")
       onOpenChange(false)
@@ -83,7 +83,7 @@ export default function CreateZoneModal({ open, onOpenChange, onZoneCreated }: C
             <Button
               onClick={handleCreateZone}
               disabled={creatingZone || !newZoneTitle.trim()}
-              className="bg-blue-600 hover:bg-blue-700"
+              className="bg-purple-600 hover:bg-purple-700"
             >
               {creatingZone ? (
                 <>

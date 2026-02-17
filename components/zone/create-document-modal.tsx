@@ -38,7 +38,7 @@ export default function CreateDocumentModal({ zone, open, onOpenChange, onDocume
         title: newDocumentTitle.trim(),
         content: { type: 'doc', content: [{ type: 'paragraph' }] },
         shared: false,
-        public: false,
+        public: true,
         updated_at: new Date().toISOString(),
         embedding: null
       })
@@ -71,12 +71,12 @@ export default function CreateDocumentModal({ zone, open, onOpenChange, onDocume
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center">
-              <FileText className="w-5 h-5 text-blue-600" />
+            <div className="w-10 h-10 bg-purple-50 rounded-xl flex items-center justify-center">
+              <FileText className="w-5 h-5 text-purple-600" />
             </div>
             <div>
               <h2 className="text-lg font-bold text-slate-800">Nuevo Documento</h2>
-              <p className="text-xs text-slate-500">En "{zone.title}"</p>
+              <p className="text-xs text-purple-500">En "{zone.title}"</p>
             </div>
           </div>
           <button
@@ -115,7 +115,7 @@ export default function CreateDocumentModal({ zone, open, onOpenChange, onDocume
           <Button
             onClick={handleCreateDocument}
             disabled={creatingDocument || !newDocumentTitle.trim()}
-            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white rounded-xl h-11 shadow-lg shadow-blue-200 disabled:opacity-50"
+            className="flex-1 bg-purple-600 hover:bg-purple-700 text-white rounded-xl h-11 shadow-lg shadow-purple-200 disabled:opacity-50"
           >
             {creatingDocument ? (
               <div className="flex items-center gap-2">

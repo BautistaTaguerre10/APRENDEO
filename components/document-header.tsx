@@ -125,10 +125,10 @@ export default function DocumentHeader({
                   onChange={(e) => setTitle(e.target.value)}
                   onKeyPress={(e) => e.key === "Enter" && handleTitleSave()}
                   onBlur={handleTitleSave}
-                  className="h-8 text-sm md:text-lg font-semibold border-slate-300 focus:border-blue-500 min-w-0"
+                  className="h-8 text-sm md:text-lg font-semibold border-slate-300 focus:border-purple-500 min-w-0"
                   autoFocus
                 />
-                <Button size="sm" onClick={handleTitleSave} className="h-8 w-8 p-0 bg-blue-600 hover:bg-blue-700 shrink-0">
+                <Button size="sm" onClick={handleTitleSave} className="h-8 w-8 p-0 bg-purple-600 hover:bg-purple-700 shrink-0">
                   <Save className="w-3 h-3" />
                 </Button>
               </div>
@@ -149,7 +149,7 @@ export default function DocumentHeader({
           {/* Save status indicator */}
           <div className="flex items-center gap-1 text-xs text-slate-500 mr-1">
             {saving ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-500" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-purple-500" />
             ) : lastSaved ? (
               <div className="hidden md:flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" />

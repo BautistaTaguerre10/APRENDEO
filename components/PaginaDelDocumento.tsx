@@ -4,7 +4,26 @@ import DocumentHeader from './document-header';
 
 const RichEditor = dynamic(() => import('@/components/rich-editor').then(mod => mod.RichEditor), {
   ssr: false,
-  loading: () => <p>Loading editor...</p>
+  loading: () => (
+    <div className="w-full h-full flex flex-col animate-pulse">
+      {/* Toolbar skeleton */}
+      <div className="flex items-center gap-1 px-3 py-2 border-b border-slate-200 bg-white">
+        {[...Array(10)].map((_, i) => (
+          <div key={i} className="w-7 h-7 bg-slate-100 rounded" />
+        ))}
+      </div>
+      {/* Content skeleton */}
+      <div className="flex-1 px-6 py-8 space-y-3 max-w-3xl mx-auto w-full">
+        <div className="h-6 w-2/3 bg-slate-200 rounded" />
+        <div className="h-4 w-full bg-slate-100 rounded" />
+        <div className="h-4 w-full bg-slate-100 rounded" />
+        <div className="h-4 w-4/5 bg-slate-100 rounded" />
+        <div className="h-4 w-0" />
+        <div className="h-4 w-full bg-slate-100 rounded" />
+        <div className="h-4 w-3/4 bg-slate-100 rounded" />
+      </div>
+    </div>
+  ),
 });
 
 interface PaginaDelDocumentoProps {

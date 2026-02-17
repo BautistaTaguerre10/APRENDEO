@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { Loader2, ArrowLeft } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/contexts/AuthContext"
 import { zonesService } from "@/lib/services/zones"
@@ -19,7 +19,8 @@ import DeleteDocumentModal from "@/components/document/delete-document-modal"
 export default function ZonePage() {
   const [zone, setZone] = useState<Zone | null>(null)
   const [documents, setDocuments] = useState<Document[]>([])
-  const [loading, setLoading] = useState(true)
+  const [zoneLoading, setZoneLoading] = useState(true)
+  const [docsLoading, setDocsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [showCreateDocument, setShowCreateDocument] = useState(false)
   const [editingZone, setEditingZone] = useState<Zone | null>(null)
@@ -48,19 +49,22 @@ export default function ZonePage() {
 
   const loadZoneAndDocuments = async () => {
     try {
-      setLoading(true)
-      
-      // Cargar zona
-      const zoneData = await zonesService.getZone(zoneId)
+      setZoneLoading(true)
+      setDocsLoading(true)
+
+      // Cargar zona y documentos en paralelo
+      const [zoneData, documentsData] = await Promise.all([
+        zonesService.getZone(zoneId),
+        documentsService.getZoneDocuments(zoneId)
+      ])
+
       setZone(zoneData)
-      
-      // Cargar documentos
-      const documentsData = await documentsService.getZoneDocuments(zoneId)
       setDocuments(documentsData)
     } catch (error) {
       console.error("Error loading zone and documents:", error)
     } finally {
-      setLoading(false)
+      setZoneLoading(false)
+      setDocsLoading(false)
     }
   }
 
@@ -71,14 +75,14 @@ export default function ZonePage() {
   const formatTimeAgo = (date: Date): string => {
     const now = new Date()
     const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60))
-    
+
     if (diffInHours < 1) return "Hace menos de 1 hora"
     if (diffInHours < 24) return `Hace ${diffInHours} horas`
-    
+
     const diffInDays = Math.floor(diffInHours / 24)
     if (diffInDays === 1) return "Ayer"
     if (diffInDays < 7) return `Hace ${diffInDays} días`
-    
+
     return date.toLocaleDateString("es-ES")
   }
 
@@ -92,7 +96,7 @@ export default function ZonePage() {
   }
 
   const handleDocumentUpdated = (updatedDocument: Document) => {
-    setDocuments(documents.map(doc => 
+    setDocuments(documents.map(doc =>
       doc.id === updatedDocument.id ? updatedDocument : doc
     ))
     setEditingDocument(null)
@@ -103,15 +107,8 @@ export default function ZonePage() {
     setDeletingDocument(null)
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="flex items-center gap-2">
-          <Loader2 className="w-6 h-6 animate-spin text-primary" />
-          <span className="text-muted-foreground">Cargando zona...</span>
-        </div>
-      </div>
-    )
+  if (zoneLoading) {
+    return null // loading.tsx skeleton is shown by Next.js
   }
 
   if (!zone) {
@@ -137,7 +134,7 @@ export default function ZonePage() {
         onEditZone={() => setEditingZone(zone)}
         onDeleteZone={() => setDeletingZone(zone)}
       />
-      
+
       <ZoneContent
         documents={documents}
         searchQuery={searchQuery}
@@ -154,42 +151,42 @@ export default function ZonePage() {
         onOpenChange={setShowCreateDocument}
         onDocumentCreated={handleDocumentCreated}
       />
-      
+
       {editingZone && (
-         <EditZoneModal
-           zone={editingZone}
-           open={!!editingZone}
-           onOpenChange={(open) => !open && setEditingZone(null)}
-           onZoneUpdated={handleZoneUpdated}
-         />
-       )}
-       
-       {editingDocument && (
-         <EditDocumentModal
-           document={editingDocument}
-           open={!!editingDocument}
-           onOpenChange={(open) => !open && setEditingDocument(null)}
-           onDocumentUpdated={handleDocumentUpdated}
-         />
-       )}
-       
-       {deletingZone && (
-         <DeleteZoneModal
-           zone={deletingZone}
-           open={!!deletingZone}
-           onOpenChange={(open) => !open && setDeletingZone(null)}
-           onZoneDeleted={handleZoneDeleted}
-         />
-       )}
-       
-       {deletingDocument && (
-         <DeleteDocumentModal
-           document={deletingDocument}
-           open={!!deletingDocument}
-           onOpenChange={(open) => !open && setDeletingDocument(null)}
-           onDocumentDeleted={() => handleDocumentDeleted(deletingDocument)}
-         />
-       )}
+        <EditZoneModal
+          zone={editingZone}
+          open={!!editingZone}
+          onOpenChange={(open) => !open && setEditingZone(null)}
+          onZoneUpdated={handleZoneUpdated}
+        />
+      )}
+
+      {editingDocument && (
+        <EditDocumentModal
+          document={editingDocument}
+          open={!!editingDocument}
+          onOpenChange={(open) => !open && setEditingDocument(null)}
+          onDocumentUpdated={handleDocumentUpdated}
+        />
+      )}
+
+      {deletingZone && (
+        <DeleteZoneModal
+          zone={deletingZone}
+          open={!!deletingZone}
+          onOpenChange={(open) => !open && setDeletingZone(null)}
+          onZoneDeleted={handleZoneDeleted}
+        />
+      )}
+
+      {deletingDocument && (
+        <DeleteDocumentModal
+          document={deletingDocument}
+          open={!!deletingDocument}
+          onOpenChange={(open) => !open && setDeletingDocument(null)}
+          onDocumentDeleted={() => handleDocumentDeleted(deletingDocument)}
+        />
+      )}
     </div>
   )
 }

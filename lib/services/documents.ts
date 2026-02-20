@@ -116,16 +116,67 @@ export const documentsService = {
     return data
   },
 
-  // Eliminar un documento
+  // Eliminar un documento (y sus datos asociados)
   async deleteDocument(id: string): Promise<void> {
-    const { error } = await supabase
-      .from('documents')
-      .delete()
-      .eq('id', id)
+    const describeError = (err: any) => {
+      if (!err) return "Error desconocido"
+      if (typeof err === "string") return err
+      const anyErr = err as any
+      return (
+        anyErr.message ||
+        anyErr.details ||
+        anyErr.hint ||
+        (anyErr.code ? `Error código ${anyErr.code}` : JSON.stringify(anyErr))
+      )
+    }
 
-    if (error) {
-      console.error('Error deleting document:', error)
-      throw error
+    try {
+      const { error: resourcesError } = await supabase
+        .from('resources')
+        .delete()
+        .eq('document_id', id)
+
+      if (resourcesError) {
+        console.error('Error deleting resources for document:', resourcesError)
+        throw new Error(`Error al borrar recursos del documento: ${describeError(resourcesError)}`)
+      }
+
+      const { error: messagesError } = await supabase
+        .from('chat_messages')
+        .delete()
+        .eq('document_id', id)
+
+      if (messagesError) {
+        console.error('Error deleting chat messages for document:', messagesError)
+        throw new Error(`Error al borrar mensajes de chat del documento: ${describeError(messagesError)}`)
+      }
+
+      const { error: embeddingsError } = await supabase
+        .from('embeddings')
+        .delete()
+        .eq('document_id', id)
+
+      if (embeddingsError) {
+        // Si la tabla embeddings no existe en este proyecto, solo avisamos en consola
+        const msg = describeError(embeddingsError)
+        console.error('Error deleting embeddings for document:', embeddingsError)
+        if (!msg.toLowerCase().includes('embeddings') || !msg.toLowerCase().includes('does not exist')) {
+          throw new Error(`Error al borrar embeddings del documento: ${msg}`)
+        }
+      }
+
+      const { error } = await supabase
+        .from('documents')
+        .delete()
+        .eq('id', id)
+
+      if (error) {
+        console.error('Error deleting document:', error)
+        throw new Error(`Error al borrar el documento: ${describeError(error)}`)
+      }
+    } catch (error: any) {
+      console.error('Error in cascade deleteDocument:', error)
+      throw error instanceof Error ? error : new Error(describeError(error))
     }
   },
 

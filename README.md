@@ -338,4 +338,5 @@ Las contribuciones son bienvenidas. Por favor, abre un issue o pull request.
 ---
 
 **Aprendeo** - Transforma tu forma de aprender 🧠✨#   A P R E N D E O . 1 . 0 . 0  
+ #   A P R E N D E O  
  
